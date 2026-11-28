@@ -66,29 +66,26 @@
   .press small { display: block; font-size: 13px; color: var(--dim); margin-top: 6px; line-height: 1.6; }
   .press.hidden { display: none; }
 
-  .overlay { position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: rgba(14,16,20,.94);
-    padding: 20px 16px 32px; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+  /* 結算：一張結算單，回顧圖是主角，其他都靠左、安靜 */
+  .overlay { position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: var(--bg);
+    padding: 22px 16px 32px; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
   .overlay.hidden { display: none; }
-  .card { max-width: 640px; margin: 0 auto; }
-  .card .head { text-align: center; }
-  .card h1 { margin: 0; font-size: 20px; color: var(--dim); font-weight: 600; }
-  .card .big { font-size: clamp(40px, 11vw, 56px); font-weight: 800; margin: 2px 0; letter-spacing: -1px; }
-  .card .verdict { font-size: 15px; font-weight: 600; margin: 2px 0 4px; }
-  .card .range { color: var(--dim); font-size: 13px; margin: 0; }
-  .box2 { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 14px; }
-  .box2 h2 { margin: 0 0 8px; font-size: 13px; color: var(--dim); font-weight: 600; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-  .key { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; }
-  .key i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
-  .key i.band { height: 10px; width: 10px; border-radius: 2px; }
-  #endCv { display: block; width: 100%; height: 300px; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
-  .stats div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font-size: 12px; color: var(--dim); }
-  .stats b { display: block; font-size: 17px; color: var(--text); margin-top: 3px; font-weight: 700; }
-  .whatif { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .whatif div { font-size: 12px; color: var(--dim); }
-  .whatif b { display: block; font-size: 16px; margin-top: 2px; }
-  .again { text-align: center; margin-top: 18px; }
-  @media (max-width: 480px) { .stats, .whatif { grid-template-columns: repeat(2, 1fr); } #endCv { height: 260px; } }
+  .card { max-width: 720px; margin: 0 auto; }
+  .card .range { color: var(--dim); font-size: 13px; margin: 0 0 6px; }
+  .card .res { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .card .big { font-size: clamp(36px, 9vw, 48px); font-weight: 800; letter-spacing: -1px; line-height: 1.05; }
+  .card #endTitle { font-size: 14px; color: var(--dim); font-weight: 600; }
+  .card .sub { font-size: 15px; margin: 4px 0 0; color: var(--dim); }
+  .card .sub b { color: var(--text); font-weight: 700; }
+  #endCv { display: block; width: 100%; height: 340px; margin: 18px 0 6px; }
+  .stats { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 48px; row-gap: 2px; font-size: 14px; color: var(--dim); }
+  .stats dl { margin: 0; display: grid; grid-template-columns: auto auto; column-gap: 16px; row-gap: 5px; }
+  .stats dt { margin: 0; }
+  .stats dd { margin: 0; color: var(--text); font-weight: 600; text-align: right; }
+  .whatif { margin: 14px 0 0; font-size: 13px; color: var(--dim); line-height: 1.7; }
+  .whatif b { font-weight: 700; margin-right: 14px; }
+  .again { margin-top: 20px; }
+  @media (max-width: 480px) { #endCv { height: 300px; } .stats { grid-template-columns: 1fr; row-gap: 5px; } .again button { width: 100%; } }
   button { font: inherit; font-size: 17px; font-weight: 700; padding: 12px 32px; border-radius: 10px; border: 0;
     background: var(--accent); color: #1a1300; cursor: pointer; margin-top: 8px; }
   .liq { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%) rotate(-8deg);
@@ -122,38 +119,23 @@
       <div class="liq hidden" id="liq">爆倉</div>
       <div class="overlay hidden" id="endOv">
         <div class="card num">
-          <div class="head">
-            <h1 id="endTitle">結束</h1>
-            <div class="big" id="endRet">+0.00%</div>
-            <div class="verdict" id="endVerdict"></div>
-            <p class="range" id="endRange"></p>
-          </div>
-          <div class="box2">
-            <h2>這局回顧
-              <span class="key"><i style="background:var(--text)"></i>台指期</span>
-              <span class="key"><i class="band" style="background:rgba(239,75,75,.35)"></i><i class="band" style="background:rgba(31,178,107,.35)"></i>多／空倉位</span>
-              <span class="key"><i style="background:var(--accent)"></i>你的報酬</span>
-              <span class="key"><i style="background:var(--dim)"></i>大盤</span>
-            </h2>
-            <canvas id="endCv"></canvas>
-          </div>
+          <p class="range" id="endRange"></p>
+          <div class="res"><span class="big" id="endRet">+0.00%</span><span id="endTitle"></span></div>
+          <p class="sub"><b id="sEq">—</b>　<span id="endVerdict"></span></p>
+          <canvas id="endCv"></canvas>
           <div class="stats">
-            <div>最終權益<b id="sEq">—</b></div>
-            <div>最高權益<b id="sMax">—</b></div>
-            <div>最大回撤<b id="sDd">—</b></div>
-            <div>同期大盤<b id="sBh">—</b></div>
-            <div>持倉時平均槓桿<b id="sAvgLev">—</b></div>
-            <div>持倉時間<b id="sExpo">—</b></div>
-            <div>持倉 K 棒勝率<b id="sWin">—</b></div>
+            <dl>
+              <dt>最高權益</dt><dd id="sMax">—</dd>
+              <dt>最大回撤</dt><dd id="sDd">—</dd>
+              <dt>同期大盤</dt><dd id="sBh">—</dd>
+            </dl>
+            <dl>
+              <dt>持倉時間</dt><dd id="sExpo">—</dd>
+              <dt>持倉時平均槓桿</dt><dd id="sAvgLev">—</dd>
+              <dt>持倉 K 棒勝率</dt><dd id="sWin">—</dd>
+            </dl>
           </div>
-          <div class="box2">
-            <h2>如果整局都不動</h2>
-            <div class="whatif">
-              <div>全程多 x17<b id="wLong">—</b></div>
-              <div>全程空 x17<b id="wShort">—</b></div>
-              <div>全程多 x1<b id="wOne">—</b></div>
-            </div>
-          </div>
+          <p class="whatif">整局不動的話：全程多 x17 <b id="wLong">—</b>全程空 x17 <b id="wShort">—</b>全程多 x1 <b id="wOne">—</b></p>
           <div class="again"><button id="againBtn">再玩一次</button></div>
         </div>
       </div>
@@ -311,12 +293,13 @@
     const ret = S.equity / START_EQUITY - 1;
     const bh = D[S.end - 1][4] / D[S.start][1] - 1;
     const setC = (id, txt, v) => { $(id).textContent = txt; $(id).style.color = !v ? C.text : v > 0 ? C.up : C.down; };
-    $('endTitle').textContent = S.liquidated ? '爆倉了' : (ret >= 0 ? '收工' : '虧損收場');
+    $('endTitle').textContent = S.liquidated ? '爆倉' : '';
+    $('endTitle').style.color = C.up;
     setC('endRet', pct(ret), ret);
     const diff = ret - bh;
-    if (S.liquidated) setC('endVerdict', '權益歸零，後面的行情幫你跑完了', -1);
+    if (S.liquidated) setC('endVerdict', '權益歸零', -1);
     else setC('endVerdict', diff >= 0 ? `贏大盤 ${(diff * 100).toFixed(2)} 個百分點` : `輸給大盤 ${(-diff * 100).toFixed(2)} 個百分點`, diff);
-    $('endRange').textContent = `${D[S.start][0]} ～ ${D[S.end - 1][0]}（${dayIdx[S.end - 1] - dayIdx[S.start] + 1} 個交易日）`;
+    $('endRange').textContent = `${D[S.start][0]} → ${D[S.end - 1][0].slice(5)}，${dayIdx[S.end - 1] - dayIdx[S.start] + 1} 個交易日`;
     $('when').textContent = D[S.end - 1][0];
 
     let prevEq = START_EQUITY, heldBars = 0, wins = 0, sumLev = 0;
@@ -345,9 +328,9 @@
     c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
     g.font = '11px ui-monospace, Consolas, monospace'; g.textBaseline = 'middle';
-    const n = S.end - S.start, padR = 58, plotW = W - padR;
+    const n = S.end - S.start, padR = 84, plotW = W - padR;
     const bx = k => k / n * plotW;                       // 第 k 根的左緣
-    const p1 = [6, H * 0.44], p2 = [H * 0.44 + 18, H * 0.78], p3 = [H * 0.78 + 16, H - 4];
+    const p1 = [6, H * 0.40], p2 = [H * 0.40 + 30, H * 0.68], p3 = [H * 0.68 + 24, H - 4];
     const scale = (vals, [t, b]) => {
       let hi = Math.max(...vals), lo = Math.min(...vals); const pad = (hi - lo) * 0.08 || 1; hi += pad; lo -= pad;
       return v => t + (hi - v) / (hi - lo) * (b - t);
@@ -359,9 +342,15 @@
     const label = (txt, y, color) => { g.fillStyle = color; g.fillText(txt, plotW + 6, y); };
     const title = (txt, y) => { g.fillStyle = C.dim; g.fillText(txt, 2, y); };
 
-    // 換日格線
-    for (let k = S.start + 1; k < S.end; k++) if (dayIdx[k] !== dayIdx[k - 1]) {
-      g.strokeStyle = 'rgba(138,146,158,.10)'; g.beginPath(); g.moveTo(bx(k - S.start), p1[0]); g.lineTo(bx(k - S.start), p3[1]); g.stroke();
+    // 換日格線 + K 線下方的星期／日期
+    let lastLblX = -Infinity;
+    for (let k = S.start; k < S.end; k++) {
+      if (k > S.start && dayIdx[k] === dayIdx[k - 1]) continue;
+      const lx = bx(k - S.start);
+      if (k > S.start) { g.strokeStyle = 'rgba(138,146,158,.10)'; g.beginPath(); g.moveTo(lx, p1[0]); g.lineTo(lx, p3[1]); g.stroke(); }
+      if (lx + 3 - lastLblX < 66 || lx + 60 > plotW + padR) continue;
+      g.fillStyle = C.dim; g.fillText(dayLabel(k), lx + 3, p1[1] + 11);
+      lastLblX = lx + 3;
     }
 
     // 1) 台指期 + 倉位底色
@@ -381,13 +370,15 @@
     const mine = [0, ...S.rec.map(r => r.eq / START_EQUITY - 1)];
     const mkt = [0, ...closes.map(v => v / p0 - 1)];
     const y2 = scale([...mine, ...mkt], p2);
-    title('報酬率', p2[0] - 9);
     g.strokeStyle = C.line; g.beginPath(); g.moveTo(0, y2(0)); g.lineTo(plotW, y2(0)); g.stroke();
-    label('0%', y2(0), C.dim);
     line(mkt.map((v, k) => [bx(k), y2(v)]), C.dim, 1.2, [3, 3]);
     line(mine.map((v, k) => [bx(k), y2(v)]), C.accent, 2);
-    const last = mine[mine.length - 1];
-    if (Math.abs(y2(last) - y2(0)) > 10) label(pct(last), y2(last), C.accent);
+    // 線尾直接標註，取代圖例；兩個標籤太近就上下推開
+    const last = mine[mine.length - 1], lastM = mkt[mkt.length - 1];
+    let yA = y2(last), yB = y2(lastM);
+    if (Math.abs(yA - yB) < 13) { const m = (yA + yB) / 2, s = yA <= yB ? -1 : 1; yA = m + s * 7; yB = m - s * 7; }
+    label('你 ' + pct(last), yA, C.accent);
+    label('大盤 ' + pct(lastM), yB, C.dim);
     const liqK = S.rec.findIndex(r => r.liq);
     if (liqK >= 0) {
       const lx = bx(liqK + 1), ly = y2(mine[liqK + 1]);
@@ -399,17 +390,32 @@
       g.font = '11px ui-monospace, Consolas, monospace';
     }
 
-    // 3) 倉位
-    const mid = (p3[0] + p3[1]) / 2, half = (p3[1] - p3[0]) / 2;
-    title('倉位', p3[0] - 8);
-    g.strokeStyle = C.line; g.beginPath(); g.moveTo(0, mid); g.lineTo(plotW, mid); g.stroke();
-    S.rec.forEach((r, k) => {
-      if (!r.lev) return;
-      const h = r.lev / MAX_LEV * half;
-      g.fillStyle = r.lev > 0 ? C.up : C.down;
-      g.fillRect(bx(k), h > 0 ? mid - h : mid, Math.max(1, plotW / n), Math.abs(h));
-    });
-    label('多17', p3[0] + 3, C.up); label('空17', p3[1] - 3, C.down);
+    // 3) 水下圖：權益距離前高回落多少
+    let peak = START_EQUITY, ddMin = 0, ddK = 0;
+    const dd = [0, ...S.rec.map((r, k) => {
+      peak = Math.max(peak, r.eq);
+      const v = r.eq / peak - 1;
+      if (v < ddMin) { ddMin = v; ddK = k + 1; }
+      return v;
+    })];
+    const floor = Math.min(ddMin, -0.01);
+    const y3 = v => p3[0] + v / floor * (p3[1] - p3[0]);
+    title('MDD', p3[0] - 9);
+    g.fillStyle = 'rgba(31,178,107,.28)';
+    g.beginPath(); g.moveTo(bx(0), y3(0));
+    dd.forEach((v, k) => g.lineTo(bx(k), y3(v)));
+    g.lineTo(bx(dd.length - 1), y3(0)); g.closePath(); g.fill();
+    line(dd.map((v, k) => [bx(k), y3(v)]), C.down, 1.2);
+    g.strokeStyle = C.line; g.beginPath(); g.moveTo(0, y3(0)); g.lineTo(plotW, y3(0)); g.stroke();
+    label('0%', y3(0), C.dim);
+    if (ddMin < 0) {
+      // 標最深點（MDD 用含盤中的數字，和下方統計一致）
+      const mx = bx(ddK), my = y3(ddMin);
+      g.fillStyle = C.down; g.beginPath(); g.arc(mx, my, 3, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(31,178,107,.5)'; g.setLineDash([2, 3]);
+      g.beginPath(); g.moveTo(mx, my); g.lineTo(plotW, my); g.stroke(); g.setLineDash([]);
+      label('MDD -' + (S.maxDd * 100).toFixed(1) + '%', Math.max(my, y3(0) + 13), C.down);
+    }
   }
   addEventListener('resize', () => { if (S && S.over && !$('endOv').classList.contains('hidden')) drawEnd(); });
 
@@ -528,13 +534,19 @@
     }
   }
 
+  const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function dayLabel(k) {
+    const [y, m, d] = D[k][0].slice(0, 10).split('-').map(Number);
+    return `${WEEK[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+  }
+
   function draw() {
     const W = cv.clientWidth, H = cv.clientHeight;
     ctx.clearRect(0, 0, W, H);
     if (!S) return;
     const padR = 64, plotW = W - padR;
     const mainTop = 24, mainBot = H * 0.6;
-    const mkTop = mainBot + 22, mkBot = H * 0.8;
+    const mkTop = mainBot + 36, mkBot = H * 0.8;
     const eqTop = mkBot + 22, eqBot = H - 10;
     ctx.font = '11px ui-monospace, Consolas, monospace';
     ctx.textBaseline = 'middle';
@@ -553,12 +565,21 @@
     const cw = plotW / VB;
     gridY(lo, hi, y, 0, plotW, W, padR, 5);
 
-    for (let k = Math.max(from, 1); k <= curIdx; k++) {
-      if (dayIdx[k] !== dayIdx[k - 1]) {
-        const x = (k - from) * cw;
+    let lastLblX = -Infinity;
+    for (let k = from; k <= curIdx; k++) {
+      const newDay = k > 0 && dayIdx[k] !== dayIdx[k - 1];
+      if (!newDay && k !== from) continue;
+      const x = (k - from) * cw;
+      if (newDay) {
         ctx.strokeStyle = 'rgba(138,146,158,.12)';
-        ctx.beginPath(); ctx.moveTo(x, mainTop); ctx.lineTo(x, mainBot); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, mainTop); ctx.lineTo(x, mainBot + 4); ctx.stroke();
       }
+      // K 線下方：星期＋日期（不含年份，年份結算才揭曉）
+      const lx = Math.max(2, x + 3);
+      if (lx - lastLblX < 70) continue;
+      ctx.fillStyle = k >= S.start ? C.dim : 'rgba(138,146,158,.55)';
+      ctx.fillText(dayLabel(k), lx, mainBot + 12);
+      lastLblX = lx;
     }
     const startX = (S.start - from) * cw;
     if (startX >= 0) {
