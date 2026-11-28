@@ -89,7 +89,7 @@
 <div class="app">
   <header>
     <div class="equity-row">
-      <div id="equity" class="num">1,000,000</div>
+      <div id="equity" class="num">$1,000,000</div>
       <div id="ret" class="num">+0.00%</div>
     </div>
     <div class="meta num">
@@ -287,7 +287,7 @@
   }
 
   // ===== HUD =====
-  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
   const pct = r => (r >= 0 ? '+' : '') + (r * 100).toFixed(2) + '%';
   const levLabel = v => v === 0 ? 'x0' : (v > 0 ? '多 x' : '空 x') + Math.abs(v);
   const colorOf = v => v > 0 ? C.up : v < 0 ? C.down : C.text;
