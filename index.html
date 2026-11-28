@@ -80,15 +80,12 @@
   .key { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; }
   .key i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
   .key i.band { height: 10px; width: 10px; border-radius: 2px; }
-  #endCv { display: block; width: 100%; height: 300px; }
+  #endCv { display: block; width: 100%; height: 260px; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
   .stats div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font-size: 12px; color: var(--dim); }
   .stats b { display: block; font-size: 17px; color: var(--text); margin-top: 3px; font-weight: 700; }
-  .whatif { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .whatif div { font-size: 12px; color: var(--dim); }
-  .whatif b { display: block; font-size: 16px; margin-top: 2px; }
   .again { text-align: center; margin-top: 18px; }
-  @media (max-width: 480px) { .stats, .whatif { grid-template-columns: repeat(2, 1fr); } #endCv { height: 260px; } }
+  @media (max-width: 480px) { #endCv { height: 220px; } }
   button { font: inherit; font-size: 17px; font-weight: 700; padding: 12px 32px; border-radius: 10px; border: 0;
     background: var(--accent); color: #1a1300; cursor: pointer; margin-top: 8px; }
   .liq { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%) rotate(-8deg);
@@ -139,22 +136,8 @@
           </div>
           <div class="stats">
             <div>最終權益<b id="sEq">—</b></div>
-            <div>最高權益<b id="sMax">—</b></div>
             <div>最大回撤<b id="sDd">—</b></div>
             <div>同期大盤<b id="sBh">—</b></div>
-            <div>進出場次數<b id="sTrades">—</b></div>
-            <div>持倉時平均槓桿<b id="sAvgLev">—</b></div>
-            <div>持倉時間<b id="sExpo">—</b></div>
-            <div>持倉 K 棒勝率<b id="sWin">—</b></div>
-            <div>最賺／最賠一根<b id="sBest">—</b></div>
-          </div>
-          <div class="box2">
-            <h2>如果整局都不動</h2>
-            <div class="whatif">
-              <div>全程多 x17<b id="wLong">—</b></div>
-              <div>全程空 x17<b id="wShort">—</b></div>
-              <div>全程多 x1<b id="wOne">—</b></div>
-            </div>
           </div>
           <div class="again"><button id="againBtn">再玩一次</button></div>
         </div>
@@ -243,7 +226,7 @@
       i: start, t: 0, price: D[start][1],
       equity: START_EQUITY, maxEq: START_EQUITY, maxDd: 0,
       lev: 0, units: 0, speed: 1, liquidated: false, over: false, auto: false, begun: false,
-      eqHist: [], rec: [], trades: 0, form: { o: D[start][1], h: D[start][1], l: D[start][1] },
+      eqHist: [], rec: [], form: { o: D[start][1], h: D[start][1], l: D[start][1] },
     };
     $('liq').classList.add('hidden');
     $('endOv').classList.add('hidden');
@@ -298,16 +281,6 @@
     }
   }
 
-  // 對照組：開局就下固定口數、整局不動（用每根高低點判斷爆倉）
-  function holdAll(lev) {
-    const p0 = D[S.start][1];
-    for (let k = S.start; k < S.end; k++) {
-      const worst = lev > 0 ? D[k][3] : D[k][2];
-      if (1 + lev * (worst / p0 - 1) <= 0) return null;
-    }
-    return lev * (D[S.end - 1][4] / p0 - 1);
-  }
-
   function finish() {
     release();
     const ret = S.equity / START_EQUITY - 1;
@@ -321,23 +294,10 @@
     $('endRange').textContent = `${D[S.start][0]} ～ ${D[S.end - 1][0]}（${dayIdx[S.end - 1] - dayIdx[S.start] + 1} 個交易日）`;
     $('when').textContent = D[S.end - 1][0];
 
-    let prevEq = START_EQUITY, heldBars = 0, wins = 0, sumLev = 0, best = 0, worst = 0;
-    S.rec.forEach(r => {
-      const d = r.eq - prevEq; prevEq = r.eq;
-      if (r.lev !== 0) { heldBars++; sumLev += Math.abs(r.lev); if (d > 0) wins++; }
-      best = Math.max(best, d); worst = Math.min(worst, d);
-    });
     setC('sEq', fmt(S.equity), ret);
-    $('sMax').textContent = fmt(S.maxEq);
+    $('equity').textContent = fmt(S.equity); setC('ret', pct(ret), ret);
     $('sDd').textContent = '-' + (S.maxDd * 100).toFixed(1) + '%';
     setC('sBh', pct(bh), bh);
-    $('sTrades').textContent = S.trades + ' 次';
-    $('sAvgLev').textContent = heldBars ? 'x' + (sumLev / heldBars).toFixed(1) : '—';
-    $('sExpo').textContent = S.rec.length ? Math.round(heldBars / S.rec.length * 100) + '%' : '—';
-    $('sWin').textContent = heldBars ? Math.round(wins / heldBars * 100) + '%' : '—';
-    $('sBest').innerHTML = `<span style="color:${C.up}">+${fmt(best)}</span><br><span style="color:${C.down}">-${fmt(-worst)}</span>`;
-    const wi = (id, r) => setC(id, r == null ? '爆倉' : pct(r), r == null ? -1 : r);
-    wi('wLong', holdAll(MAX_LEV)); wi('wShort', holdAll(-MAX_LEV)); wi('wOne', holdAll(1));
 
     setTimeout(() => { $('endOv').classList.remove('hidden'); $('endOv').scrollTop = 0; drawEnd(); }, 700);
   }
@@ -351,7 +311,7 @@
     g.font = '11px ui-monospace, Consolas, monospace'; g.textBaseline = 'middle';
     const n = S.end - S.start, padR = 58, plotW = W - padR;
     const bx = k => k / n * plotW;                       // 第 k 根的左緣
-    const p1 = [6, H * 0.44], p2 = [H * 0.44 + 18, H * 0.78], p3 = [H * 0.78 + 16, H - 4];
+    const p1 = [6, H * 0.55], p2 = [H * 0.55 + 20, H - 6], p3 = p2;
     const scale = (vals, [t, b]) => {
       let hi = Math.max(...vals), lo = Math.min(...vals); const pad = (hi - lo) * 0.08 || 1; hi += pad; lo -= pad;
       return v => t + (hi - v) / (hi - lo) * (b - t);
@@ -402,18 +362,6 @@
       g.fillStyle = C.up; g.font = 'bold 12px sans-serif'; g.fillText('爆倉', Math.min(lx + 8, plotW - 30), ly - 12);
       g.font = '11px ui-monospace, Consolas, monospace';
     }
-
-    // 3) 倉位
-    const mid = (p3[0] + p3[1]) / 2, half = (p3[1] - p3[0]) / 2;
-    title('倉位', p3[0] - 8);
-    g.strokeStyle = C.line; g.beginPath(); g.moveTo(0, mid); g.lineTo(plotW, mid); g.stroke();
-    S.rec.forEach((r, k) => {
-      if (!r.lev) return;
-      const h = r.lev / MAX_LEV * half;
-      g.fillStyle = r.lev > 0 ? C.up : C.down;
-      g.fillRect(bx(k), h > 0 ? mid - h : mid, Math.max(1, plotW / n), Math.abs(h));
-    });
-    label('多17', p3[0] + 3, C.up); label('空17', p3[1] - 3, C.down);
   }
   addEventListener('resize', () => { if (S && S.over && !$('endOv').classList.contains('hidden')) drawEnd(); });
 
@@ -464,7 +412,7 @@
   function setLev(v) {
     if (S && S.liquidated) return;
     v = Math.max(-MAX_LEV, Math.min(MAX_LEV, Math.round(v)));
-    if (S && v !== S.lev) { if (v !== 0 && Math.sign(v) !== Math.sign(S.lev)) S.trades++; S.lev = v; S.units = v * S.equity / S.price; }
+    if (S && v !== S.lev) { S.lev = v; S.units = v * S.equity / S.price; }
     padY = (MAX_LEV - v) / (2 * MAX_LEV);
     $('dot').style.borderColor = held ? '' : colorOf(v);
     $('levTxt').textContent = levLabel(v);
