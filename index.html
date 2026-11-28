@@ -66,16 +66,29 @@
   .press small { display: block; font-size: 13px; color: var(--dim); margin-top: 6px; line-height: 1.6; }
   .press.hidden { display: none; }
 
-  .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(14,16,20,.85);
-    text-align: center; padding: 16px; }
+  .overlay { position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: rgba(14,16,20,.94);
+    padding: 20px 16px 32px; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
   .overlay.hidden { display: none; }
-  .card { max-width: 380px; }
-  .card h1 { margin: 0 0 8px; font-size: 26px; }
-  .card p { color: var(--dim); line-height: 1.6; margin: 6px 0; font-size: 14px; }
-  .card .big { font-size: 34px; font-weight: 700; color: var(--text); margin: 10px 0 4px; }
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; text-align: left; }
-  .stats div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; color: var(--dim); }
-  .stats b { display: block; font-size: 16px; color: var(--text); margin-top: 2px; }
+  .card { max-width: 640px; margin: 0 auto; }
+  .card .head { text-align: center; }
+  .card h1 { margin: 0; font-size: 20px; color: var(--dim); font-weight: 600; }
+  .card .big { font-size: clamp(40px, 11vw, 56px); font-weight: 800; margin: 2px 0; letter-spacing: -1px; }
+  .card .verdict { font-size: 15px; font-weight: 600; margin: 2px 0 4px; }
+  .card .range { color: var(--dim); font-size: 13px; margin: 0; }
+  .box2 { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 14px; }
+  .box2 h2 { margin: 0 0 8px; font-size: 13px; color: var(--dim); font-weight: 600; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .key { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; }
+  .key i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .key i.band { height: 10px; width: 10px; border-radius: 2px; }
+  #endCv { display: block; width: 100%; height: 300px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .stats div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font-size: 12px; color: var(--dim); }
+  .stats b { display: block; font-size: 17px; color: var(--text); margin-top: 3px; font-weight: 700; }
+  .whatif { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .whatif div { font-size: 12px; color: var(--dim); }
+  .whatif b { display: block; font-size: 16px; margin-top: 2px; }
+  .again { text-align: center; margin-top: 18px; }
+  @media (max-width: 480px) { .stats, .whatif { grid-template-columns: repeat(2, 1fr); } #endCv { height: 260px; } }
   button { font: inherit; font-size: 17px; font-weight: 700; padding: 12px 32px; border-radius: 10px; border: 0;
     background: var(--accent); color: #1a1300; cursor: pointer; margin-top: 8px; }
   .liq { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%) rotate(-8deg);
@@ -108,17 +121,42 @@
       <div class="press" id="press"><div class="box"><div class="go">按住開始 →</div><small>按住右側方塊才會跑，放手暫停<br>上下＝倉位（多 17 ～ 空 17）<br>左右＝速度（慢 ～ 快）<br>鍵盤：空白鍵跑，↑↓ 倉位，←→ 速度</small></div></div>
       <div class="liq hidden" id="liq">爆倉</div>
       <div class="overlay hidden" id="endOv">
-        <div class="card">
-          <h1 id="endTitle">結束</h1>
-          <div class="big num" id="endRet">+0.00%</div>
-          <p id="endRange" class="num"></p>
-          <div class="stats num">
-            <div>同期大盤<b id="sBh">—</b></div>
+        <div class="card num">
+          <div class="head">
+            <h1 id="endTitle">結束</h1>
+            <div class="big" id="endRet">+0.00%</div>
+            <div class="verdict" id="endVerdict"></div>
+            <p class="range" id="endRange"></p>
+          </div>
+          <div class="box2">
+            <h2>這局回顧
+              <span class="key"><i style="background:var(--text)"></i>台指期</span>
+              <span class="key"><i class="band" style="background:rgba(239,75,75,.35)"></i><i class="band" style="background:rgba(31,178,107,.35)"></i>多／空倉位</span>
+              <span class="key"><i style="background:var(--accent)"></i>你的報酬</span>
+              <span class="key"><i style="background:var(--dim)"></i>大盤</span>
+            </h2>
+            <canvas id="endCv"></canvas>
+          </div>
+          <div class="stats">
             <div>最終權益<b id="sEq">—</b></div>
             <div>最高權益<b id="sMax">—</b></div>
             <div>最大回撤<b id="sDd">—</b></div>
+            <div>同期大盤<b id="sBh">—</b></div>
+            <div>進出場次數<b id="sTrades">—</b></div>
+            <div>持倉時平均槓桿<b id="sAvgLev">—</b></div>
+            <div>持倉時間<b id="sExpo">—</b></div>
+            <div>持倉 K 棒勝率<b id="sWin">—</b></div>
+            <div>最賺／最賠一根<b id="sBest">—</b></div>
           </div>
-          <button id="againBtn">再玩一次</button>
+          <div class="box2">
+            <h2>如果整局都不動</h2>
+            <div class="whatif">
+              <div>全程多 x17<b id="wLong">—</b></div>
+              <div>全程空 x17<b id="wShort">—</b></div>
+              <div>全程多 x1<b id="wOne">—</b></div>
+            </div>
+          </div>
+          <div class="again"><button id="againBtn">再玩一次</button></div>
         </div>
       </div>
     </div>
@@ -205,7 +243,7 @@
       i: start, t: 0, price: D[start][1],
       equity: START_EQUITY, maxEq: START_EQUITY, maxDd: 0,
       lev: 0, units: 0, speed: 1, liquidated: false, over: false, auto: false, begun: false,
-      eqHist: [], form: { o: D[start][1], h: D[start][1], l: D[start][1] },
+      eqHist: [], rec: [], trades: 0, form: { o: D[start][1], h: D[start][1], l: D[start][1] },
     };
     $('liq').classList.add('hidden');
     $('endOv').classList.add('hidden');
@@ -250,6 +288,7 @@
       S.form.h = Math.max(S.form.h, p); S.form.l = Math.min(S.form.l, p);
       if (S.t >= 1 - 1e-9) {
         S.eqHist.push(S.equity);
+        S.rec.push({ lev: S.liquidated ? 0 : S.lev, eq: S.equity, liq: S.liquidated });
         S.i++; S.t = 0;
         if (S.i >= S.end) { S.over = true; finish(); break; }
         const nb = D[S.i];
@@ -259,21 +298,124 @@
     }
   }
 
+  // 對照組：開局就下固定口數、整局不動（用每根高低點判斷爆倉）
+  function holdAll(lev) {
+    const p0 = D[S.start][1];
+    for (let k = S.start; k < S.end; k++) {
+      const worst = lev > 0 ? D[k][3] : D[k][2];
+      if (1 + lev * (worst / p0 - 1) <= 0) return null;
+    }
+    return lev * (D[S.end - 1][4] / p0 - 1);
+  }
+
   function finish() {
     release();
     const ret = S.equity / START_EQUITY - 1;
     const bh = D[S.end - 1][4] / D[S.start][1] - 1;
+    const setC = (id, txt, v) => { $(id).textContent = txt; $(id).style.color = !v ? C.text : v > 0 ? C.up : C.down; };
     $('endTitle').textContent = S.liquidated ? '爆倉了' : (ret >= 0 ? '收工' : '虧損收場');
-    $('endRet').textContent = pct(ret);
-    $('endRet').style.color = ret > 0 ? C.up : ret < 0 ? C.down : C.text;
-    $('endRange').textContent = `這局是 ${D[S.start][0]} ～ ${D[S.end - 1][0]}`;
+    setC('endRet', pct(ret), ret);
+    const diff = ret - bh;
+    if (S.liquidated) setC('endVerdict', '權益歸零，後面的行情幫你跑完了', -1);
+    else setC('endVerdict', diff >= 0 ? `贏大盤 ${(diff * 100).toFixed(2)} 個百分點` : `輸給大盤 ${(-diff * 100).toFixed(2)} 個百分點`, diff);
+    $('endRange').textContent = `${D[S.start][0]} ～ ${D[S.end - 1][0]}（${dayIdx[S.end - 1] - dayIdx[S.start] + 1} 個交易日）`;
     $('when').textContent = D[S.end - 1][0];
-    $('sBh').textContent = pct(bh);
-    $('sEq').textContent = fmt(S.equity);
+
+    let prevEq = START_EQUITY, heldBars = 0, wins = 0, sumLev = 0, best = 0, worst = 0;
+    S.rec.forEach(r => {
+      const d = r.eq - prevEq; prevEq = r.eq;
+      if (r.lev !== 0) { heldBars++; sumLev += Math.abs(r.lev); if (d > 0) wins++; }
+      best = Math.max(best, d); worst = Math.min(worst, d);
+    });
+    setC('sEq', fmt(S.equity), ret);
     $('sMax').textContent = fmt(S.maxEq);
-    $('sDd').textContent = (S.maxDd * 100).toFixed(1) + '%';
-    setTimeout(() => $('endOv').classList.remove('hidden'), 600);
+    $('sDd').textContent = '-' + (S.maxDd * 100).toFixed(1) + '%';
+    setC('sBh', pct(bh), bh);
+    $('sTrades').textContent = S.trades + ' 次';
+    $('sAvgLev').textContent = heldBars ? 'x' + (sumLev / heldBars).toFixed(1) : '—';
+    $('sExpo').textContent = S.rec.length ? Math.round(heldBars / S.rec.length * 100) + '%' : '—';
+    $('sWin').textContent = heldBars ? Math.round(wins / heldBars * 100) + '%' : '—';
+    $('sBest').innerHTML = `<span style="color:${C.up}">+${fmt(best)}</span><br><span style="color:${C.down}">-${fmt(-worst)}</span>`;
+    const wi = (id, r) => setC(id, r == null ? '爆倉' : pct(r), r == null ? -1 : r);
+    wi('wLong', holdAll(MAX_LEV)); wi('wShort', holdAll(-MAX_LEV)); wi('wOne', holdAll(1));
+
+    setTimeout(() => { $('endOv').classList.remove('hidden'); $('endOv').scrollTop = 0; drawEnd(); }, 700);
   }
+
+  // 結算圖：上＝台指期＋倉位底色，中＝你的報酬 vs 大盤，下＝倉位
+  function drawEnd() {
+    const c = $('endCv'), g = c.getContext('2d'), dpr = devicePixelRatio || 1;
+    const W = c.clientWidth, H = c.clientHeight;
+    c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    g.font = '11px ui-monospace, Consolas, monospace'; g.textBaseline = 'middle';
+    const n = S.end - S.start, padR = 58, plotW = W - padR;
+    const bx = k => k / n * plotW;                       // 第 k 根的左緣
+    const p1 = [6, H * 0.44], p2 = [H * 0.44 + 18, H * 0.78], p3 = [H * 0.78 + 16, H - 4];
+    const scale = (vals, [t, b]) => {
+      let hi = Math.max(...vals), lo = Math.min(...vals); const pad = (hi - lo) * 0.08 || 1; hi += pad; lo -= pad;
+      return v => t + (hi - v) / (hi - lo) * (b - t);
+    };
+    const line = (pts, color, w, dash) => {
+      g.strokeStyle = color; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath();
+      pts.forEach(([px, py], j) => j ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+    };
+    const label = (txt, y, color) => { g.fillStyle = color; g.fillText(txt, plotW + 6, y); };
+    const title = (txt, y) => { g.fillStyle = C.dim; g.fillText(txt, 2, y); };
+
+    // 換日格線
+    for (let k = S.start + 1; k < S.end; k++) if (dayIdx[k] !== dayIdx[k - 1]) {
+      g.strokeStyle = 'rgba(138,146,158,.10)'; g.beginPath(); g.moveTo(bx(k - S.start), p1[0]); g.lineTo(bx(k - S.start), p3[1]); g.stroke();
+    }
+
+    // 1) 台指期 + 倉位底色
+    const closes = []; for (let k = S.start; k < S.end; k++) closes.push(D[k][4]);
+    const y1 = scale(closes, p1);
+    S.rec.forEach((r, k) => {
+      if (!r.lev) return;
+      g.fillStyle = (r.lev > 0 ? 'rgba(239,75,75,' : 'rgba(31,178,107,') + (0.06 + 0.3 * Math.abs(r.lev) / MAX_LEV) + ')';
+      g.fillRect(bx(k), p1[0], plotW / n + 0.6, p1[1] - p1[0]);
+    });
+    line(closes.map((v, k) => [bx(k + 1), y1(v)]), C.text, 1.4);
+    const cHi = Math.max(...closes), cLo = Math.min(...closes);
+    label(cHi.toFixed(0), y1(cHi), C.dim); label(cLo.toFixed(0), y1(cLo), C.dim);
+
+    // 2) 報酬率：你 vs 大盤
+    const p0 = D[S.start][1];
+    const mine = [0, ...S.rec.map(r => r.eq / START_EQUITY - 1)];
+    const mkt = [0, ...closes.map(v => v / p0 - 1)];
+    const y2 = scale([...mine, ...mkt], p2);
+    title('報酬率', p2[0] - 9);
+    g.strokeStyle = C.line; g.beginPath(); g.moveTo(0, y2(0)); g.lineTo(plotW, y2(0)); g.stroke();
+    label('0%', y2(0), C.dim);
+    line(mkt.map((v, k) => [bx(k), y2(v)]), C.dim, 1.2, [3, 3]);
+    line(mine.map((v, k) => [bx(k), y2(v)]), C.accent, 2);
+    const last = mine[mine.length - 1];
+    if (Math.abs(y2(last) - y2(0)) > 10) label(pct(last), y2(last), C.accent);
+    const liqK = S.rec.findIndex(r => r.liq);
+    if (liqK >= 0) {
+      const lx = bx(liqK + 1), ly = y2(mine[liqK + 1]);
+      g.strokeStyle = 'rgba(239,75,75,.55)'; g.setLineDash([3, 3]);
+      g.beginPath(); g.moveTo(lx, p1[0]); g.lineTo(lx, p3[1]); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = C.up; g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(lx - 5, ly - 5); g.lineTo(lx + 5, ly + 5); g.moveTo(lx + 5, ly - 5); g.lineTo(lx - 5, ly + 5); g.stroke(); g.lineWidth = 1;
+      g.fillStyle = C.up; g.font = 'bold 12px sans-serif'; g.fillText('爆倉', Math.min(lx + 8, plotW - 30), ly - 12);
+      g.font = '11px ui-monospace, Consolas, monospace';
+    }
+
+    // 3) 倉位
+    const mid = (p3[0] + p3[1]) / 2, half = (p3[1] - p3[0]) / 2;
+    title('倉位', p3[0] - 8);
+    g.strokeStyle = C.line; g.beginPath(); g.moveTo(0, mid); g.lineTo(plotW, mid); g.stroke();
+    S.rec.forEach((r, k) => {
+      if (!r.lev) return;
+      const h = r.lev / MAX_LEV * half;
+      g.fillStyle = r.lev > 0 ? C.up : C.down;
+      g.fillRect(bx(k), h > 0 ? mid - h : mid, Math.max(1, plotW / n), Math.abs(h));
+    });
+    label('多17', p3[0] + 3, C.up); label('空17', p3[1] - 3, C.down);
+  }
+  addEventListener('resize', () => { if (S && S.over && !$('endOv').classList.contains('hidden')) drawEnd(); });
 
   function loop(now) {
     const dt = Math.min(100, now - (lastT || now)); lastT = now;
@@ -322,7 +464,7 @@
   function setLev(v) {
     if (S && S.liquidated) return;
     v = Math.max(-MAX_LEV, Math.min(MAX_LEV, Math.round(v)));
-    if (S && v !== S.lev) { S.lev = v; S.units = v * S.equity / S.price; }
+    if (S && v !== S.lev) { if (v !== 0 && Math.sign(v) !== Math.sign(S.lev)) S.trades++; S.lev = v; S.units = v * S.equity / S.price; }
     padY = (MAX_LEV - v) / (2 * MAX_LEV);
     $('dot').style.borderColor = held ? '' : colorOf(v);
     $('levTxt').textContent = levLabel(v);
